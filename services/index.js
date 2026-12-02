@@ -16,6 +16,15 @@ app.get('/token', (req, res) => {
   res.json({ token });
 });
 
+// Rota de cálculo (CORRIGIDA - Ação 6): sem eval/Function; aceita só "número operador número"
+const OPS = { '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => a / b };
+app.get('/calc', (req, res) => {
+  const expr = String(req.query.expr || '2+2');
+  const m = /^\s*(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)\s*$/.exec(expr);
+  if (!m) return res.status(400).json({ error: 'Expressão inválida' });
+  res.json({ result: OPS[m[2]](Number(m[1]), Number(m[3])) });
+});
+
 // Inicia o servidor
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
